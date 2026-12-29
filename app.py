@@ -318,4 +318,5 @@ if __name__ == '__main__':
     print(f"Frontend: http://0.0.0.0:5000")
     print("=" * 60 + "\n")
 
-    app.run(host='0.0.0.0', port=3000, debug=True)
+    # The Werkzeug debugger must not be exposed on 0.0.0.0; opt in with FLASK_DEBUG=1
+    app.run(host='0.0.0.0', port=3000, debug=os.environ.get("FLASK_DEBUG") == "1")

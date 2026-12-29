@@ -8,7 +8,7 @@ A learning project in two parts: a QLoRA fine-tune of Llama 3.1 8B Instruct on a
 
 - **Fine-tuning track.** Trains one LoRA adapter ("anxiety specialist") on top of 4-bit quantised `meta-llama/Meta-Llama-3.1-8B-Instruct`, sized to fit an 8 GB laptop GPU, and compares it with the base model on held-out data.
 - **Multi-agent demo.** Each user message passes through a Llama Guard check, an LLM router (`ANXIETY` / `CRISIS` / `GENERAL`), a response step, an LLM judge that scores the reply, and a second Llama Guard check on the reply.
-- **Three front ends.** A Flask JSON API (`app.py`), two Streamlit apps, and a terminal chat loop. A React dashboard exists under `frontend/` (see limitations).
+- **Three front ends.** A Flask JSON API (`app.py`), two Streamlit apps, and a terminal chat loop. A React dashboard under `frontend/` calls the Flask API.
 
 The two tracks are **not connected**: the demo agents call hosted Llama models through the Groq API and are specialised by system prompt. The fine-tuned adapter is only loaded by the offline evaluation script.
 
@@ -131,7 +131,7 @@ python -m demo.agents.test_agents     # one-message smoke run of router, special
 
 API endpoints: `GET /api/health`, `POST /api/chat` (`{"message": "...", "session_id": "..."}`), `GET /api/history/<session_id>`, `GET /api/stats`.
 
-React frontend (Node 20): `cd frontend && npm install && npm run dev` serves on port 5000 and proxies `/api` to port 3000.
+React frontend (Node 20): `cd frontend && npm install && npm run dev` serves on port 5000 and proxies `/api` to port 3000. After `npm run build`, `python app.py` also serves the built dashboard from `frontend/dist` on port 3000.
 
 ### Fine-tuning
 
@@ -178,10 +178,10 @@ The training JSONL files (`instruction`, `input`, `output` fields) are expected 
 - **Safety gate is a single model call** with string parsing. It is untested, and the helpline details in the blocked-input message are hard-coded and unverified.
 - **Stateless agents.** The Flask and CLI paths send only the current message to the model. `streamlit_demo.py` adds the last three exchanges as text.
 - **Storage.** Chat history is kept in a process-level dictionary (or Replit DB when available). No authentication, no persistence, no privacy controls. Messages are sent to a third-party API.
-- **Frontend entry file.** `frontend/index.html` as committed is a static mock-up that references a removed `src/app.js` and does not load `src/main.jsx`, so the React dashboard is not mounted until that file is restored to the standard Vite entry.
-- **Configuration drift.** `.replit` waits for the backend on port 8000 while `app.py` listens on 3000. Default Groq model IDs may need updating. The Streamlit sidebars show hard-coded model names.
+- **Frontend checked in isolation only.** The React dashboard builds and renders (`npm run build`), but its chat round trip to the Flask API has not been re-tested, because the backend needs a Groq key to start.
+- **Configuration drift.** Default Groq model IDs may need updating. The Streamlit sidebars show hard-coded model names.
 - **Dependencies.** `requirements.txt` is a full freeze of the training machine and contains local build paths; install the packages listed above instead.
-- **No automated tests or CI.** `demo/agents/test_agents.py` and the `test_*.py` files are manual scripts. `app.py` runs the Flask development server with debug enabled.
+- **No automated tests or CI.** `demo/agents/test_agents.py` and the `test_*.py` files are manual scripts. `app.py` runs the Flask development server; debug mode is off unless `FLASK_DEBUG=1` is set.
 - **No licence file.** The base model and the dataset are subject to their own licences.
 
 ## Origin and acknowledgements

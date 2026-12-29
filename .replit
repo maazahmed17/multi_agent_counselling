@@ -32,7 +32,7 @@ outputType = "console"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "python app.py"
-waitForPort = 8000
+waitForPort = 3000
 
 [[workflows.workflow]]
 name = "Frontend"
